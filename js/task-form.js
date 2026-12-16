@@ -19,7 +19,9 @@ title.addEventListener('input', counts);
 description.addEventListener('input', counts);
 mountProtected(async () => {
   id = taskId(false);
-  document.getElementById('page-title').textContent = id ? 'Editar uma missão' : 'Uma nova missão';
+  const pageTitle = id ? 'Editar missão' : 'Nova missão';
+  document.getElementById('page-title').textContent = pageTitle;
+  document.body.dataset.pageTitle = pageTitle;
   if (id) {
     const task = await getTask(id);
     title.value = task.title;
@@ -36,7 +38,7 @@ form.addEventListener('submit', async event => {
   if (trimmed.length < 3 || trimmed.length > 150) title.setCustomValidity('Informe um título entre 3 e 150 caracteres após remover espaços das extremidades.');
   if (description.value.length > 500) description.setCustomValidity('A descrição deve ter no máximo 500 caracteres.');
   if (!form.reportValidity()) return;
-  setBusy(save, true, 'Salvar');
+  setBusy(save, true, 'Registrar missão', 'Registrando…');
   showMessage(message, '');
   const data = { title: trimmed, description: description.value || null };
   try {
@@ -46,5 +48,5 @@ form.addEventListener('submit', async event => {
     window.location.replace('inicio.html');
   } catch (error) {
     if (error.status !== 401) showMessage(message, error.status === 404 ? 'Esta tarefa não está mais disponível. Volte para Minhas tarefas.' : error.message);
-  } finally { setBusy(save, false, 'Salvar'); }
+  } finally { setBusy(save, false, 'Registrar missão'); }
 });
